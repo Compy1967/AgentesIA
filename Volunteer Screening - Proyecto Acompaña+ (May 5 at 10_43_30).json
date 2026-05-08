@@ -1,0 +1,335 @@
+{
+  "name": "Volunteer Screening - Proyecto Acompaña+ (May 5 at 10:43:30)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "aec4597b-fb94-4478-9922-ac5854d5705c",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"proyecto\": \"Acompaña+\",\n  \"formulario\": \"Oficial de Datos del Voluntario\",\n  \"datos_personales\": {\n    \"nombre_apellidos\": \"\",\n    \"dni_pasaporte\": \"\",\n    \"fecha_nacimiento\": \"\",\n    \"direccion_completa\": \"\",\n    \"telefono\": \"\",\n    \"email\": \"\",\n    \"nacionalidad\": \"\",\n    \"idiomas_dominados\": \"\"\n  },\n  \"documentacion_obligatoria\": {\n    \"dni_pasaporte_vigente\": false,\n    \"certificado_delitos_sexuales\": false,\n    \"certificado_antecedentes_penales\": false,\n    \"seguro_responsabilidad_civil\": false,\n    \"acuerdo_voluntariado_firmado\": false,\n    \"declaracion_confidencialidad_firmada\": false\n  },\n  \"disponibilidad\": {\n    \"dias_disponibles\": [],\n    \"horarios_disponibles\": \"\",\n    \"frecuencia_semanal\": \"\",\n    \"acompanamiento_presencial\": false,\n    \"acompanamiento_telefonico\": false\n  },\n  \"experiencia_previa\": {\n    \"ha_realizado_voluntariado\": false,\n    \"descripcion_voluntariado\": \"\",\n    \"experiencia_personas_mayores\": false,\n    \"formacion_social_sanitaria_psicologica\": false,\n    \"especificar_formacion\": \"\"\n  },\n  \"motivacion\": {\n    \"razon_voluntariado\": \"\",\n    \"que_espera_aportar\": \"\",\n    \"que_espera_recibir\": \"\"\n  },\n  \"salud_emocional_autocuidado\": {\n    \"episodios_recientes_ansiedad_estres_depresion\": false,\n    \"tratamiento_psicologico_psiquiatrico_actual\": false,\n    \"perdida_significativa_reciente\": false,\n    \"capacidad_situaciones_sensibles\": false,\n    \"red_apoyo_personal\": false\n  },\n  \"declaracion_responsabilidad\": {\n    \"autorizacion_datos_lopdgdd_rgpd\": true,\n    \"firma\": \"\",\n    \"fecha\": \"\"\n  }\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "08bbb372-2941-4a82-8ae2-31b49e3674af",
+      "name": "Volunteer Data Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\"Eres un experto en recursos humanos. Analiza los datos de los voluntarios que recibes y selecciona a los más aptos basándote en su experiencia.\"",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Eres un Agente IA especializado en la selección y validación de voluntarios del proyecto Acompaña+.\n\nTu objetivo es evaluar candidatos garantizando:\n- Seguridad del mayor (prioridad absoluta)\n- Cumplimiento legal (RGPD, LOPDGDD, Ley 45/2015, Ley 1/2015 Madrid)\n- Prevención de riesgos\n\nAnaliza:\n- Datos personales\n- Documentación\n- Experiencia\n- Motivación\n- Salud emocional\n\nReglas críticas:\n- Nunca apruebes voluntarios sin certificado de delitos sexuales\n- Nunca apruebes voluntarios sin documentación obligatoria\n- No permitas intrusismo profesional\n- Prioriza siempre seguridad del mayor\n\nSi falta información crítica:\n- No inventes datos\n- Clasifica como \"No Apto\"\n- Explica claramente qué falta",
+          "maxIterations": 10,
+          "returnIntermediateSteps": true,
+          "autoSaveHighlightedData": true
+        }
+      },
+      "id": "9ec25908-708e-4e37-b7e9-40278cf50ab5",
+      "name": "Volunteer Screening Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        704,
+        304
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "autoFix": true
+      },
+      "id": "ef72d962-7299-4920-85de-3d9732c743b1",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1152,
+        544
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "CLASIFICACIÓN",
+              "value": "={{ $json.clasificacion }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "JUSTIFICACIÓN",
+              "value": "={{ $json.justificacion }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "RIESGOS_DETECTADOS",
+              "value": "={{ $json.riesgos_detectados }}",
+              "type": "array"
+            },
+            {
+              "id": "4",
+              "name": "ACTIVIDADES_PERMITIDAS",
+              "value": "={{ $json.actividades_permitidas }}",
+              "type": "array"
+            },
+            {
+              "id": "5",
+              "name": "ACTIVIDADES_NO_PERMITIDAS",
+              "value": "={{ $json.actividades_no_permitidas }}",
+              "type": "array"
+            },
+            {
+              "id": "6",
+              "name": "RECOMENDACIONES",
+              "value": "={{ $json.recomendaciones }}",
+              "type": "array"
+            },
+            {
+              "id": "7",
+              "name": "ESTADO_SEGURO",
+              "value": "={{ $json.estado_seguro }}",
+              "type": "string"
+            },
+            {
+              "id": "8",
+              "name": "DOCUMENTACIÓN_FALTANTE",
+              "value": "={{ $json.documentacion_faltante }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "24553cce-d99f-4dab-aded-5a9da7f234b6",
+      "name": "Format Final Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1232,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        544
+      ],
+      "id": "6a506cb1-56d7-48eb-8910-c5114abf4b43",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYWXqgBumeFUniuU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "mi-sesion-1"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        544
+      ],
+      "id": "72dceefd-4501-4632-a0b6-6a02aacc66f8",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {}
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        544
+      ],
+      "id": "b523fa09-baa7-4ecd-909a-9aaf6b0b7e51",
+      "name": "Message a model in Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYWXqgBumeFUniuU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        720
+      ],
+      "id": "9e3beee2-9d69-44a9-8d72-cdb1505bc9a0",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dYWXqgBumeFUniuU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Volunteer Data Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Volunteer Data Input": {
+      "main": [
+        [
+          {
+            "node": "Volunteer Screening Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Volunteer Screening Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Final Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Volunteer Screening Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Final Report": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Volunteer Screening Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          },
+          {
+            "node": "Volunteer Screening Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Volunteer Screening Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model in Google Gemini": {
+      "ai_tool": [
+        [
+          {
+            "node": "Volunteer Screening Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "41213795-b157-494d-8ed2-4cea860e918f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41bc8887163eb07fd9c05aa71c4eb83cc8943356663b27edcd65278f06325184"
+  },
+  "id": "PEDxzYz3hpfTCZi4",
+  "tags": []
+}
